@@ -20,8 +20,23 @@ function showView(name) {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// Nav "Tải ứng dụng": luôn về màn chính rồi mới scroll tới khung download
+document.querySelector('.topbar nav a[href="#download"]').onclick = (e) => {
+    e.preventDefault();
+    showView("choose");
+    requestAnimationFrame(() => {
+        document.getElementById("download").scrollIntoView({ behavior: "smooth" });
+    });
+};
+
 document.getElementById("btn-have-code").onclick = () => showView("enter");
 document.getElementById("btn-register").onclick = () => showView("register");
+
+// Logo "tBosch" trên topbar → về màn hình chính (reset các flow đang dở)
+document.getElementById("brand-home").onclick = () => {
+    if (statusUnsub) { statusUnsub(); statusUnsub = null; }
+    showView("choose");
+};
 
 // ===================== REGISTER FLOW =====================
 let currentCode = null;

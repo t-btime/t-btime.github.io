@@ -50,13 +50,23 @@ function buildVietQRPayload(bankBin, account, amount, message) {
 /** Render payload vào container (dùng qrcodejs — window.QRCode constructor).
  * Container phải là <div> (qrcodejs tự chèn canvas + img bên trong). */
 function renderQR(container, payload, pxSize) {
-    container.innerHTML = "";                  // clear lần render trước
+    container.innerHTML = "";                  // clear previous render
+    const size = pxSize || 280;
     new QRCode(container, {
         text: payload,
-        width: pxSize || 280,
-        height: pxSize || 280,
+        width: size,
+        height: size,
         colorDark: "#000000",
         colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+        correctLevel: QRCode.CorrectLevel.M,
+        // giữ đúng kích thước pixel trên img render (tránh méo)
+        useSVG: false
     });
+    const img = container.querySelector("img");
+    if (img) {
+        img.style.width = size + "px";
+        img.style.height = size + "px";
+        img.style.display = "block";
+        img.style.margin = "0 auto";
+    }
 }

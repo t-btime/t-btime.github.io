@@ -1,16 +1,21 @@
 /**
  * tBosch Payment Portal — user flow (index.html)
  *
- * Luồng:
- *  1. Đăng ký mới: username → tạo code random → QR + lưu LicenseRequest (status=pending)
- *  2. "Đã chuyển khoản" → status vẫn pending, hiện banner chờ duyệt (listen realtime)
- *  3. Nhập mã sẵn có: get LicenseRequest → nếu approved → get License/{code} → tải .bin
+ * Flow:
+ *  1. New registration: username → random code → QR + save LicenseRequest
+ *  2. "I have transferred" → status pending → live-listen for approval
+ *  3. Enter existing code: get LicenseRequest → if approved → get
+ *     License/{code} → download the .bin
  */
 'use strict';
 
 // ===================== INIT =====================
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.firestore();
+
+// Language toggle (i18n.js must be loaded first)
+applyLang();
+initLangToggle();
 
 // ===================== VIEW SWITCHING =====================
 function showView(name) {
@@ -20,7 +25,8 @@ function showView(name) {
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Nav "Tải ứng dụng": luôn về màn chính rồi mới scroll tới khung download
+// Nav "Download app": always return to the main view first, then scroll
+// to the download box (it only lives there).
 document.querySelector('.topbar nav a[href="#download"]').onclick = (e) => {
     e.preventDefault();
     showView("choose");
@@ -32,7 +38,7 @@ document.querySelector('.topbar nav a[href="#download"]').onclick = (e) => {
 document.getElementById("btn-have-code").onclick = () => showView("enter");
 document.getElementById("btn-register").onclick = () => showView("register");
 
-// Logo "tBosch" trên topbar → về màn hình chính (reset các flow đang dở)
+// Topbar logo → back to the main view (resets any in-progress flow)
 document.getElementById("brand-home").onclick = () => {
     if (statusUnsub) { statusUnsub(); statusUnsub = null; }
     showView("choose");
@@ -46,7 +52,7 @@ let statusUnsub = null;
 document.getElementById("btn-create-code").onclick = async () => {
     const raw = document.getElementById("reg-username").value.trim().toLowerCase();
     if (!/^[a-z0-9]{3,20}$/.test(raw)) {
-        alert("Username chỉ gồm chữ/số, dài 3-20 ký tự (VD: abc1hc)");
+        alert(t("ERR_CREATE_USER"));
         return;
     }
     currentUsername = raw;
@@ -60,18 +66,18 @@ document.getElementById("btn-create-code").onclick = async () => {
         });
     } catch (e) {
         console.error(e);
-        alert("Không tạo được mã. Vui lòng thử lại.\n" + e.message);
+        alert(t("ERR_CREATE_FAIL") + e.message);
         return;
     }
 
-    // Hiện QR
+    // Show QR + bank details
     const payload = buildVietQRPayload(BANK.BIN, BANK.ACCOUNT, PRICE_VND, currentCode);
     renderQR(document.getElementById("qr-canvas"), payload, 280);
     document.getElementById("reg-code").textContent = currentCode;
-    document.getElementById("bank-name-label").textContent = "Vietcombank";
+    document.getElementById("bank-name-label").textContent = BANK.LABEL || "Vietcombank";
     document.getElementById("bank-acc").textContent = BANK.ACCOUNT;
     document.getElementById("bank-name").textContent = BANK.NAME;
-    document.getElementById("pay-amount").textContent = vnd(PRICE_VND);
+    document.getElementById("pay-amount").textContent = fmtVND(PRICE_VND);
     document.getElementById("pay-msg").textContent = currentCode;
     document.getElementById("reg-step-1").classList.add("hidden");
     document.getElementById("reg-step-2").classList.remove("hidden");
@@ -81,7 +87,7 @@ document.getElementById("btn-copy-code").onclick = () => {
     navigator.clipboard.writeText(currentCode || "");
 };
 
-// "Đã chuyển khoản" → status=pending, hiện banner + listen approve
+// "I have transferred" → status=pending, show waiting banner + listen
 document.getElementById("btn-paid").onclick = async () => {
     if (!currentCode) return;
     try {
@@ -90,7 +96,7 @@ document.getElementById("btn-paid").onclick = async () => {
             paidAt: firebase.firestore.FieldValue.serverTimestamp()
         });
     } catch (e) {
-        console.error(e);   // rules cho phép update doc mình tạo? → xem rules
+        console.error(e);
     }
     watchApproval();
 };
@@ -98,6 +104,9 @@ document.getElementById("btn-paid").onclick = async () => {
 function watchApproval() {
     document.getElementById("reg-step-2").classList.add("hidden");
     document.getElementById("reg-step-3").classList.remove("hidden");
+    document.getElementById("waiting-text").innerHTML =
+        `${t("WAITING_TITLE")}<strong></strong>${t("WAITING_BODY")}` +
+        `<strong id="wait-code"></strong>${t("WAITING_TAIL")}`;
     document.getElementById("wait-code").textContent = currentCode;
 
     statusUnsub = db.collection("LicenseRequest").doc(currentCode)
@@ -105,13 +114,13 @@ function watchApproval() {
             const d = snap.data();
             if (!d) return;
             if (d.status === "approved") {
-                // chuyển sang màn nhập mã để tải license
+                // Jump to the enter-code view to download the license
                 document.getElementById("enter-code").value = currentCode;
                 showView("enter");
                 checkCode();
             } else if (d.status === "rejected") {
                 document.querySelector("#reg-step-3 .status-banner").innerHTML =
-                    "❌ <strong>Bị từ chối.</strong> " + (d.note || "Vui lòng liên hệ admin.");
+                    t("REJECTED_TITLE") + (d.note || t("REJECTED_CONTACT"));
             }
         });
 }
@@ -132,7 +141,7 @@ async function checkCode() {
 
     if (!/^[A-Z0-9]{6}$/.test(code)) {
         status.className = "status-banner error";
-        status.textContent = "Mã phải gồm 6 ký tự.";
+        status.textContent = t("ERR_CODE_LEN");
         return;
     }
 
@@ -141,63 +150,63 @@ async function checkCode() {
         req = await db.collection("LicenseRequest").doc(code).get();
     } catch (e) {
         status.className = "status-banner error";
-        status.textContent = "Lỗi kết nối: " + e.message;
+        status.textContent = t("ERR_CONN") + e.message;
         return;
     }
 
     if (!req.exists) {
         status.className = "status-banner error";
-        status.textContent = "❌ Mã không tồn tại. Kiểm tra lại hoặc đăng ký mới.";
+        status.textContent = t("ERR_NOT_FOUND");
         return;
     }
 
     const d = req.data();
     if (d.status === "pending" || d.status === "created") {
         status.className = "status-banner pending";
-        status.textContent = "⏳ Mã hợp lệ nhưng chưa được duyệt. Quay lại sau khi admin kích hoạt.";
+        status.textContent = t("PENDING_NOT_APPROVED");
         return;
     }
     if (d.status === "rejected") {
         status.className = "status-banner error";
-        status.textContent = "❌ Mã bị từ chối. " + (d.note || "");
+        status.textContent = t("ERR_REJECTED") + (d.note || "");
         return;
     }
 
-    // approved → lấy config
+    // approved → fetch the built config
     let lic;
     try {
         lic = await db.collection("License").doc(code).get();
     } catch (e) {
         status.className = "status-banner error";
-        status.textContent = "Lỗi khi tải license: " + e.message;
+        status.textContent = t("ERR_CONN") + e.message;
         return;
     }
     if (!lic.exists) {
         status.className = "status-banner pending";
-        status.textContent = "⏳ Đã duyệt nhưng file license chưa sẵn sàng (hệ thống đang tạo). Thử lại sau 1-2 phút.";
+        status.textContent = t("PENDING_BUILDING");
         return;
     }
 
     const data = lic.data();
     status.className = "status-banner ok";
-    status.textContent = "✅ Mã đã kích hoạt!";
+    status.textContent = t("LIC_ACTIVATED");
     document.getElementById("lic-user").textContent = data.username;
-    document.getElementById("lic-exp").textContent = data.expiredDate || "không giới hạn";
+    document.getElementById("lic-exp").textContent = data.expiredDate || t("NO_EXPIRY");
     dl.classList.remove("hidden");
 
-    // Tải file .bin
+    // Download the .bin (base64 → octet-stream)
     const link = document.getElementById("btn-download-bin");
     link.href = "data:application/octet-stream;base64," + data.config;
     link.download = `${data.username}_${data.year}.bin`;
 }
 
 // ===================== DOWNLOAD EXE LINK =====================
-// exe được push cùng repo Pages (thư mục release/) — link tương đối
+// The exe is pushed to this Pages repo (release/ folder) — relative link.
 (function initDownload() {
     const a = document.getElementById("btn-download-exe");
     a.href = "release/tBosch.exe";
 })();
 
-// ===================== ADMIN LINK (hiện nếu đã login admin — optional) =====================
-// Đơn giản: luôn hiện link admin.
+// ===================== ADMIN LINK =====================
+// Always show the admin link (kept simple).
 document.getElementById("link-admin").style.display = "";

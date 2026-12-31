@@ -11,37 +11,44 @@
 </head>
 <body>
     <header class="topbar">
-        <div class="brand">
+        <div class="brand" style="cursor:pointer" title="Về trang chủ" onclick="location.href='index.html'" data-i18n-title="BRAND_TITLE">
             <img src="res/tuanvu.png" alt="tBosch" class="brand-icon" onerror="this.style.display='none'">
             <span>tBosch <small>Admin</small></span>
         </div>
         <nav>
-            <a href="index.html">← Trang chính</a>
+            <a href="index.html" data-i18n="ADMIN_HOME">← Trang chính</a>
             <span id="admin-email" class="muted"></span>
-            <button id="btn-logout" class="btn btn-ghost hidden">Đăng xuất</button>
+            <button id="btn-lang" class="btn btn-ghost btn-sm" style="margin:0">EN</button>
+            <button id="btn-logout" class="btn btn-ghost hidden" data-i18n="LOGOUT">Đăng xuất</button>
         </nav>
     </header>
 
     <main class="container">
         <!-- LOGIN -->
         <section id="view-login" class="card narrow">
-            <h1>Admin Login</h1>
-            <label>Email</label>
+            <h1 data-i18n="LOGIN_TITLE">Admin Login</h1>
+            <label data-i18n="EMAIL">Email</label>
             <input type="email" id="login-email" autocomplete="username">
-            <label>Mật khẩu</label>
+            <label data-i18n="PASSWORD">Mật khẩu</label>
             <input type="password" id="login-password" autocomplete="current-password">
-            <button class="btn btn-primary" id="btn-login">Đăng nhập</button>
+            <button class="btn btn-primary" id="btn-login" data-i18n="LOGIN_BTN">Đăng nhập</button>
             <p id="login-error" class="error-text hidden"></p>
         </section>
 
         <!-- PANEL -->
         <section id="view-panel" class="hidden">
-            <h1>License Requests</h1>
+            <h1 data-i18n="PANEL_TITLE">License Requests</h1>
             <div class="filter-row">
-                <button class="btn btn-ghost active" data-filter="pending">Chờ duyệt</button>
-                <button class="btn btn-ghost" data-filter="approved">Đã duyệt</button>
-                <button class="btn btn-ghost" data-filter="rejected">Từ chối</button>
-                <button class="btn btn-ghost" data-filter="all">Tất cả</button>
+                <input type="text" id="search-box" placeholder="Tìm mã / username..." autocomplete="off" data-i18n-placeholder="SEARCH_PLACEHOLDER">
+                <button class="btn btn-ghost active" data-filter="pending" data-i18n="FILTER_PENDING">Chờ duyệt</button>
+                <button class="btn btn-ghost" data-filter="approved" data-i18n="FILTER_APPROVED">Đã duyệt</button>
+                <button class="btn btn-ghost" data-filter="rejected" data-i18n="FILTER_REJECTED">Từ chối</button>
+                <button class="btn btn-ghost" data-filter="all" data-i18n="FILTER_ALL">Tất cả</button>
+            </div>
+            <div class="bulk-row hidden" id="bulk-bar">
+                <span class="muted small" id="bulk-count">Đã chọn 0</span>
+                <button class="btn btn-primary btn-sm" id="btn-bulk-approve" data-i18n="BULK_APPROVE">✓ Duyệt tất cả đã chọn</button>
+                <button class="btn btn-ghost btn-sm" id="btn-bulk-clear" data-i18n="BULK_CLEAR">Bỏ chọn</button>
             </div>
             <div id="requests" class="request-list">
                 <p class="muted">Đang tải...</p>
@@ -51,19 +58,20 @@
 
     <!-- APPROVE DIALOG -->
     <dialog id="dlg-approve">
-        <h2>Duyệt mã <span id="dlg-code"></span></h2>
-        <p class="muted">User <strong id="dlg-user"></strong></p>
-        <label>Năm license</label>
+        <h2><span data-i18n="DIALOG_TITLE">Duyệt mã</span> <span id="dlg-code"></span></h2>
+        <p class="muted"><span data-i18n="DIALOG_USER">User</span> <strong id="dlg-user"></strong></p>
+        <label data-i18n="DIALOG_YEAR">Năm license</label>
         <input type="number" id="dlg-year" value="2026" min="2024" max="2100">
-        <label>Hết hạn (để trống = theo năm)</label>
+        <label data-i18n="DIALOG_EXPIRY">Hết hạn (để trống = theo năm)</label>
         <input type="date" id="dlg-expired">
         <div class="dialog-actions">
-            <button class="btn btn-ghost" onclick="document.getElementById('dlg-approve').close()">Hủy</button>
-            <button class="btn btn-primary" id="btn-confirm-approve">Duyệt & Build license</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('dlg-approve').close()" data-i18n="CANCEL">Hủy</button>
+            <button class="btn btn-primary" id="btn-confirm-approve" data-i18n="DIALOG_CONFIRM">Duyệt & Build license</button>
         </div>
     </dialog>
 
     <script src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

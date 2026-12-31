@@ -13,104 +13,104 @@
 </head>
 <body>
     <header class="topbar">
-        <div class="brand" id="brand-home" style="cursor:pointer" title="Về trang chủ">
+        <div class="brand" id="brand-home" style="cursor:pointer" title="Về trang chủ" data-i18n-title="BRAND_TITLE">
             <img src="res/tuanvu.png" alt="tBosch" class="brand-icon" onerror="this.style.display='none'">
-            <span>tBosch <small>Premium License</small></span>
+            <span>tBosch <small data-i18n="APP_SUBTITLE">Premium License</small></span>
         </div>
         <nav>
-            <a href="#download">Tải ứng dụng</a>
-            <a href="admin.html" id="link-admin" style="display:none">Quản lý</a>
+            <a href="#download" data-i18n="NAV_DOWNLOAD">Tải ứng dụng</a>
+            <a href="admin.html" id="link-admin" style="display:none" data-i18n="NAV_ADMIN">Quản lý</a>
+            <button id="btn-lang" class="btn btn-ghost btn-sm" style="margin:0">EN</button>
         </nav>
     </header>
 
     <main class="container">
         <!-- ============ STEP 1: CHOOSE ============ -->
         <section id="view-choose" class="card">
-            <h1>Kích hoạt Premium</h1>
-            <p class="muted">Chọn cách bạn muốn tiếp tục:</p>
+            <h1 data-i18n="CHOOSE_TITLE">Kích hoạt Premium</h1>
+            <p class="muted" data-i18n="CHOOSE_SUB">Chọn cách bạn muốn tiếp tục:</p>
             <div class="choice-grid">
                 <button class="choice" id="btn-have-code">
                     <span class="choice-icon">🔑</span>
-                    <strong>Nhập mã sẵn có</strong>
-                    <small>Bạn đã chuyển khoản và có mã 6 ký tự</small>
+                    <strong data-i18n="HAVE_CODE">Nhập mã sẵn có</strong>
+                    <small data-i18n="HAVE_CODE_SUB">Bạn đã chuyển khoản và có mã 6 ký tự</small>
                 </button>
                 <button class="choice" id="btn-register">
                     <span class="choice-icon">✨</span>
-                    <strong>Đăng ký mới</strong>
-                    <small>Chưa có mã — tạo mã và chuyển khoản</small>
+                    <strong data-i18n="REGISTER">Đăng ký mới</strong>
+                    <small data-i18n="REGISTER_SUB">Chưa có mã — tạo mã và chuyển khoản</small>
                 </button>
             </div>
             <div class="download-box">
-                <h2 id="download">📥 Tải ứng dụng</h2>
-                <p class="muted">Bản mới nhất cho Windows — miễn phí dùng chế độ Freemium.</p>
-                <a class="btn btn-primary" id="btn-download-exe" href="#" download>Tải tBosch.exe</a>
+                <h2 id="download" data-i18n="DL_TITLE">📥 Tải ứng dụng</h2>
+                <p class="muted" data-i18n="DL_SUB">Bản mới nhất cho Windows — miễn phí dùng chế độ Freemium.</p>
+                <a class="btn btn-primary" id="btn-download-exe" href="#" download data-i18n="DL_BTN">Tải tBosch.exe</a>
             </div>
         </section>
 
         <!-- ============ STEP 2a: REGISTER ============ -->
         <section id="view-register" class="card hidden">
-            <button class="back" onclick="showView('choose')">← Quay lại</button>
-            <h1>Đăng ký Premium</h1>
+            <button class="back" onclick="showView('choose')" data-i18n="BACK">← Quay lại</button>
+            <h1 data-i18n="REG_TITLE">Đăng ký Premium</h1>
 
             <div id="reg-step-1">
-                <label>Username (NTID của bạn)</label>
+                <label data-i18n="REG_USERNAME_LABEL">Username (NTID của bạn)</label>
                 <input type="text" id="reg-username" placeholder="vd: abc1hc" maxlength="20" autocomplete="off">
-                <p class="muted small">Username phải trùng với tên hiển thị trong ứng dụng tBosch. Viết hoa/thường được chuẩn hóa tự động.</p>
-                <button class="btn btn-primary" id="btn-create-code">Tạo mã thanh toán</button>
+                <p class="muted small" data-i18n="REG_USERNAME_HINT">Username phải trùng với tên hiển thị trong ứng dụng tBosch.</p>
+                <button class="btn btn-primary" id="btn-create-code" data-i18n="REG_CREATE">Tạo mã thanh toán</button>
             </div>
 
             <div id="reg-step-2" class="hidden">
                 <div class="qr-panel">
                     <div id="qr-canvas"></div>
                     <div class="code-big">
-                        Code <strong id="reg-code">------</strong>
-                        <button class="copy-btn" id="btn-copy-code" title="Copy mã">⧉</button>
+                        <span data-i18n="CODE_LABEL">Code</span> <strong id="reg-code">------</strong>
+                        <button class="copy-btn" id="btn-copy-code" title="Copy mã" data-i18n-title="COPY_TITLE">⧉</button>
                     </div>
                     <table class="bank-info">
-                        <tr><td>Ngân hàng</td><td><strong id="bank-name-label"></strong></td></tr>
-                        <tr><td>Số tài khoản</td><td><strong id="bank-acc"></strong></td></tr>
-                        <tr><td>Chủ tài khoản</td><td><strong id="bank-name"></strong></td></tr>
-                        <tr><td>Số tiền</td><td><strong id="pay-amount"></strong></td></tr>
-                        <tr><td>Nội dung CK</td><td><strong id="pay-msg"></strong> <span class="warn">(bắt buộc — để admin đối soát)</span></td></tr>
+                        <tr><td data-i18n="BANK_NAME">Ngân hàng</td><td><strong id="bank-name-label"></strong></td></tr>
+                        <tr><td data-i18n="BANK_ACCOUNT">Số tài khoản</td><td><strong id="bank-acc"></strong></td></tr>
+                        <tr><td data-i18n="BANK_HOLDER">Chủ tài khoản</td><td><strong id="bank-name"></strong></td></tr>
+                        <tr><td data-i18n="PAY_AMOUNT">Số tiền</td><td><strong id="pay-amount"></strong></td></tr>
+                        <tr><td data-i18n="PAY_MSG">Nội dung CK</td><td><strong id="pay-msg"></strong> <span class="warn" data-i18n="PAY_MSG_WARN">(bắt buộc)</span></td></tr>
                     </table>
                 </div>
-                <p class="muted">Đã chuyển khoản xong? Bấm nút bên dưới để đưa mã vào hàng chờ duyệt.</p>
-                <button class="btn btn-primary" id="btn-paid">✓ Đã chuyển khoản</button>
+                <p class="muted" data-i18n="PAID_PROMPT">Đã chuyển khoản xong? Bấm nút bên dưới.</p>
+                <button class="btn btn-primary" id="btn-paid" data-i18n="PAID_BTN">✓ Đã chuyển khoản</button>
             </div>
 
             <div id="reg-step-3" class="hidden">
                 <div class="status-banner pending">
-                    ⏳ <strong>Đang chờ duyệt.</strong> Admin sẽ kiểm tra khoản chuyển và kích hoạt mã
-                    <strong id="wait-code"></strong>. Trang này sẽ tự cập nhật — bạn có thể tắt tab và quay lại sau,
-                    nhập mã ở mục "Nhập mã sẵn có".
+                    <span id="waiting-text">⏳ <strong>Đang chờ duyệt.</strong></span>
                 </div>
             </div>
         </section>
 
         <!-- ============ STEP 2b: ENTER EXISTING CODE ============ -->
         <section id="view-enter" class="card hidden">
-            <button class="back" onclick="showView('choose')">← Quay lại</button>
-            <h1>Nhập mã sẵn có</h1>
-            <label>Mã 6 ký tự</label>
+            <button class="back" onclick="showView('choose')" data-i18n="BACK">← Quay lại</button>
+            <h1 data-i18n="ENTER_TITLE">Nhập mã sẵn có</h1>
+            <label data-i18n="ENTER_CODE_LABEL">Mã 6 ký tự</label>
             <input type="text" id="enter-code" placeholder="vd: EJOY8B" maxlength="6" autocomplete="off" style="text-transform:uppercase">
-            <button class="btn btn-primary" id="btn-check-code">Kiểm tra mã</button>
+            <button class="btn btn-primary" id="btn-check-code" data-i18n="CHECK_BTN">Kiểm tra mã</button>
 
             <div id="enter-result" class="hidden">
                 <div id="enter-status" class="status-banner"></div>
                 <div id="download-license" class="hidden">
-                    <p>✅ License hợp lệ cho <strong id="lic-user"></strong> — hết hạn <strong id="lic-exp"></strong>.</p>
-                    <a class="btn btn-primary" id="btn-download-bin" download>Tải file license (.bin)</a>
-                    <p class="muted small">Copy file .bin này vào cùng thư mục với tBosch.exe và khởi động lại ứng dụng.</p>
+                    <p>✅ <span data-i18n="LIC_VALID">License hợp lệ cho</span> <strong id="lic-user"></strong> <span data-i18n="LIC_EXPIRY">— hết hạn</span> <strong id="lic-exp"></strong>.</p>
+                    <a class="btn btn-primary" id="btn-download-bin" download data-i18n="LIC_DL">Tải file license (.bin)</a>
+                    <p class="muted small" data-i18n="LIC_HINT">Copy file .bin cạnh tBosch.exe và khởi động lại ứng dụng.</p>
                 </div>
             </div>
         </section>
     </main>
 
     <footer class="footer">
-        <span>tBosch Working Time Tool — <a href="admin.html">Admin</a></span>
+        <span>tBosch Working Time Tool — <a href="admin.html" data-i18n="NAV_ADMIN">Admin</a></span>
     </footer>
 
     <script src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/qr.js"></script>
     <script src="js/app.js"></script>
 </body>

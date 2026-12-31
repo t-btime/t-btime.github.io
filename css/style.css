@@ -1,0 +1,152 @@
+/* tBosch Payment Portal */
+:root {
+    --red: #d90429;
+    --red-dark: #a4031f;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1c1e21;
+    --muted: #65676b;
+    --border: #dadde1;
+    --ok: #2a9d8f;
+    --warn: #e76f51;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.error-text { color: var(--red); margin-top: 8px; }
+
+/* ---------- topbar ---------- */
+.topbar {
+    background: var(--card);
+    border-bottom: 3px solid var(--red);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+.brand small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.brand-icon { width: 28px; height: 28px; }
+.topbar nav { display: flex; gap: 16px; align-items: center; }
+.topbar a { color: var(--text); text-decoration: none; font-weight: 500; }
+.topbar a:hover { color: var(--red); }
+
+/* ---------- layout ---------- */
+.container { flex: 1; max-width: 680px; width: 100%; margin: 32px auto; padding: 0 16px; }
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.card.narrow { max-width: 420px; margin: 0 auto; }
+.card h1 { font-size: 1.4rem; margin-bottom: 12px; }
+.card h2 { font-size: 1.1rem; margin-bottom: 8px; }
+
+.footer { text-align: center; padding: 20px; color: var(--muted); font-size: .85rem; }
+.footer a { color: var(--muted); }
+
+/* ---------- choice grid ---------- */
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 24px; }
+.choice {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .15s, transform .1s;
+    font-family: inherit;
+}
+.choice:hover { border-color: var(--red); transform: translateY(-2px); }
+.choice-icon { display: block; font-size: 1.8rem; margin-bottom: 8px; }
+.choice strong { display: block; margin-bottom: 4px; }
+.choice small { color: var(--muted); }
+
+/* ---------- forms ---------- */
+label { display: block; font-weight: 600; margin: 14px 0 6px; }
+input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+}
+input:focus { outline: 2px solid var(--red); outline-offset: 0; border-color: transparent; }
+
+/* ---------- buttons ---------- */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    font-family: inherit;
+    transition: background .15s;
+}
+.btn-primary { background: var(--red); color: #fff; margin-top: 14px; }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover, .btn-ghost.active { border-color: var(--red); color: var(--red); }
+.btn-sm { padding: 6px 12px; font-size: .85rem; margin-top: 8px; margin-right: 6px; }
+.back { background: none; border: none; color: var(--muted); cursor: pointer; margin-bottom: 10px; font-size: .9rem; }
+.copy-btn { background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 2px 8px; margin-left: 8px; }
+
+/* ---------- QR panel ---------- */
+.qr-panel { text-align: center; margin: 16px 0; }
+.qr-panel canvas { border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.code-big { font-size: 1.3rem; margin: 12px 0; }
+.code-big strong { color: var(--red); font-size: 1.6rem; letter-spacing: 3px; }
+.bank-info { margin: 0 auto; border-collapse: collapse; }
+.bank-info td { padding: 4px 12px; text-align: left; font-size: .95rem; }
+.bank-info td:first-child { color: var(--muted); }
+.warn { color: var(--warn); font-size: .8rem; }
+
+/* ---------- status banners ---------- */
+.status-banner { padding: 14px 16px; border-radius: 8px; margin-top: 16px; line-height: 1.5; }
+.status-banner.pending { background: #fff4e5; color: #8a5a00; }
+.status-banner.ok { background: #e6f6f4; color: #17685f; }
+.status-banner.error { background: #fde8e8; color: #a4031f; }
+
+/* ---------- download box ---------- */
+.download-box { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 8px; }
+
+/* ---------- admin ---------- */
+.filter-row { display: flex; gap: 8px; margin: 14px 0; }
+.request-list { display: flex; flex-direction: column; gap: 10px; }
+.request-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+.req-main { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.req-code { font-size: 1.1rem; letter-spacing: 2px; color: var(--red); }
+.req-status { font-size: .8rem; padding: 2px 10px; border-radius: 99px; }
+.status-pending { background: #fff4e5; color: #8a5a00; }
+.status-approved { background: #e6f6f4; color: #17685f; }
+.status-rejected { background: #fde8e8; color: #a4031f; }
+.status-created { background: #eceff3; color: var(--muted); }
+
+dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 24px;
+    min-width: 340px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+dialog::backdrop { background: rgba(0,0,0,.4); }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }

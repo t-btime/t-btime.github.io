@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tBosch — Premium License</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-firestore-compat.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="res/tuanvu.png" alt="tBosch" class="brand-icon" onerror="this.style.display='none'">
+            <span>tBosch <small>Premium License</small></span>
+        </div>
+        <nav>
+            <a href="#download">Tải ứng dụng</a>
+            <a href="admin.html" id="link-admin" style="display:none">Quản lý</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- ============ STEP 1: CHOOSE ============ -->
+        <section id="view-choose" class="card">
+            <h1>Kích hoạt Premium</h1>
+            <p class="muted">Chọn cách bạn muốn tiếp tục:</p>
+            <div class="choice-grid">
+                <button class="choice" id="btn-have-code">
+                    <span class="choice-icon">🔑</span>
+                    <strong>Nhập mã sẵn có</strong>
+                    <small>Bạn đã chuyển khoản và có mã 6 ký tự</small>
+                </button>
+                <button class="choice" id="btn-register">
+                    <span class="choice-icon">✨</span>
+                    <strong>Đăng ký mới</strong>
+                    <small>Chưa có mã — tạo mã và chuyển khoản</small>
+                </button>
+            </div>
+            <div class="download-box">
+                <h2 id="download">📥 Tải ứng dụng</h2>
+                <p class="muted">Bản mới nhất cho Windows — miễn phí dùng chế độ Freemium.</p>
+                <a class="btn btn-primary" id="btn-download-exe" href="#" download>Tải tBosch.exe</a>
+            </div>
+        </section>
+
+        <!-- ============ STEP 2a: REGISTER ============ -->
+        <section id="view-register" class="card hidden">
+            <button class="back" onclick="showView('choose')">← Quay lại</button>
+            <h1>Đăng ký Premium</h1>
+
+            <div id="reg-step-1">
+                <label>Username (NTID của bạn)</label>
+                <input type="text" id="reg-username" placeholder="vd: abc1hc" maxlength="20" autocomplete="off">
+                <p class="muted small">Username phải trùng với tên hiển thị trong ứng dụng tBosch. Viết hoa/thường được chuẩn hóa tự động.</p>
+                <button class="btn btn-primary" id="btn-create-code">Tạo mã thanh toán</button>
+            </div>
+
+            <div id="reg-step-2" class="hidden">
+                <div class="qr-panel">
+                    <canvas id="qr-canvas"></canvas>
+                    <div class="code-big">
+                        Code <strong id="reg-code">------</strong>
+                        <button class="copy-btn" id="btn-copy-code" title="Copy mã">⧉</button>
+                    </div>
+                    <table class="bank-info">
+                        <tr><td>Ngân hàng</td><td><strong>VPBank</strong></td></tr>
+                        <tr><td>Số tài khoản</td><td><strong id="bank-acc"></strong></td></tr>
+                        <tr><td>Chủ tài khoản</td><td><strong id="bank-name"></strong></td></tr>
+                        <tr><td>Số tiền</td><td><strong id="pay-amount"></strong></td></tr>
+                        <tr><td>Nội dung CK</td><td><strong id="pay-msg"></strong> <span class="warn">(bắt buộc — để admin đối soát)</span></td></tr>
+                    </table>
+                </div>
+                <p class="muted">Đã chuyển khoản xong? Bấm nút bên dưới để đưa mã vào hàng chờ duyệt.</p>
+                <button class="btn btn-primary" id="btn-paid">✓ Đã chuyển khoản</button>
+            </div>
+
+            <div id="reg-step-3" class="hidden">
+                <div class="status-banner pending">
+                    ⏳ <strong>Đang chờ duyệt.</strong> Admin sẽ kiểm tra khoản chuyển và kích hoạt mã
+                    <strong id="wait-code"></strong>. Trang này sẽ tự cập nhật — bạn có thể tắt tab và quay lại sau,
+                    nhập mã ở mục "Nhập mã sẵn có".
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ STEP 2b: ENTER EXISTING CODE ============ -->
+        <section id="view-enter" class="card hidden">
+            <button class="back" onclick="showView('choose')">← Quay lại</button>
+            <h1>Nhập mã sẵn có</h1>
+            <label>Mã 6 ký tự</label>
+            <input type="text" id="enter-code" placeholder="vd: EJOY8B" maxlength="6" autocomplete="off" style="text-transform:uppercase">
+            <button class="btn btn-primary" id="btn-check-code">Kiểm tra mã</button>
+
+            <div id="enter-result" class="hidden">
+                <div id="enter-status" class="status-banner"></div>
+                <div id="download-license" class="hidden">
+                    <p>✅ License hợp lệ cho <strong id="lic-user"></strong> — hết hạn <strong id="lic-exp"></strong>.</p>
+                    <a class="btn btn-primary" id="btn-download-bin" download>Tải file license (.bin)</a>
+                    <p class="muted small">Copy file .bin này vào cùng thư mục với tBosch.exe và khởi động lại ứng dụng.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>tBosch Working Time Tool — <a href="admin.html">Admin</a></span>
+    </footer>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/qr.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

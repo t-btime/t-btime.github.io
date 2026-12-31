@@ -47,13 +47,16 @@ function buildVietQRPayload(bankBin, account, amount, message) {
     return payload + crc16Napass(payload);
 }
 
-/** Render payload lên canvas (dùng QRCode từ CDN). */
+/** Render payload lên canvas (dùng qrcodejs — window.QRCode constructor). */
 function renderQR(canvas, payload, pxSize) {
-    QRCode.toCanvas(canvas, payload, {
+    // qrcodejs vẽ vào element (canvas/div) bằng constructor
+    canvas.innerHTML = "";                     // clear lần render trước
+    new QRCode(canvas, {
+        text: payload,
         width: pxSize || 280,
-        margin: 2,
-        errorCorrectionLevel: "M"
-    }, function (err) {
-        if (err) console.error("QR render failed:", err);
+        height: pxSize || 280,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
     });
 }

@@ -5,12 +5,12 @@
 'use strict';
 
 const FIREBASE_CONFIG = {
-    apiKey: "REPLACE_ME",
-    authDomain: "REPLACE_ME.firebaseapp.com",
-    projectId: "b-time-statement",
-    storageBucket: "REPLACE_ME.appspot.com",
-    messagingSenderId: "REPLACE_ME",
-    appId: "REPLACE_ME"
+    apiKey: "AIzaSyB3_vDOqI5XTQv1PY3VZuxut8jC2pLkoc0",
+    authDomain: "t-btime.firebaseapp.com",
+    projectId: "t-btime",
+    storageBucket: "t-btime.firebasestorage.app",
+    messagingSenderId: "235280023678",
+    appId: "1:235280023678:web:44cb42e285eb20d29c582f"
 };
 
 // ===================== BANK (VietQR) =====================

@@ -68,19 +68,26 @@ function loadRequests(filter) {
     box.innerHTML = "<p class='muted'>Đang tải...</p>";
     if (unsubscribe) unsubscribe();
 
+    // Không dùng orderBy trên server (tránh cần composite index) —
+    // sort trong bộ nhớ theo createdAt desc
     let q = db.collection("LicenseRequest");
     if (filter !== "all") q = q.where("status", "==", filter);
-    q = q.orderBy("createdAt", "desc").limit(100);
+    q = q.limit(100);
 
     unsubscribe = q.onSnapshot(snap => {
         if (snap.empty) {
             box.innerHTML = "<p class='muted'>Không có yêu cầu nào.</p>";
             return;
         }
-        box.innerHTML = "";
-        snap.forEach(doc => {
-            box.appendChild(renderRow(doc.id, doc.data()));
+        const rows = [];
+        snap.forEach(doc => rows.push({ id: doc.id, data: doc.data() }));
+        rows.sort((a, b) => {
+            const ta = a.data.createdAt ? a.data.createdAt.toMillis() : 0;
+            const tb = b.data.createdAt ? b.data.createdAt.toMillis() : 0;
+            return tb - ta;
         });
+        box.innerHTML = "";
+        rows.forEach(r => box.appendChild(renderRow(r.id, r.data)));
     }, err => {
         box.innerHTML = "<p class='error-text'>Lỗi: " + err.message + "</p>";
     });
@@ -149,13 +156,20 @@ async function reject(code) {
 }
 
 // ===================== GITHUB ACTIONS TRIGGER =====================
-// PAT lưu localStorage sau khi nhập lần đầu (chỉ máy admin).
+// PAT lưu trong Firestore Admin/{email} → dùng chung mọi máy admin
+// (chỉ admin đã login đọc được — rules chặn anonymous).
+async function getAdminPat() {
+    const doc = await db.collection("Admin").doc(auth.currentUser.email).get();
+    return doc.exists ? (doc.data().githubPat || null) : null;
+}
+
 async function triggerBuild(code, d) {
-    let pat = localStorage.getItem("gh_pat");
+    let pat = await getAdminPat();
     if (!pat) {
-        pat = prompt("Nhập GitHub Personal Access Token (scope: repo + workflow).\nToken lưu ở localStorage máy này:");
+        pat = prompt("Nhập GitHub Personal Access Token (fine-grained, quyền Actions: read+write).\nToken lưu trong Firestore Admin doc — nhập 1 lần cho mọi máy admin:");
         if (!pat) return;
-        localStorage.setItem("gh_pat", pat);
+        await db.collection("Admin").doc(auth.currentUser.email).set(
+            { githubPat: pat }, { merge: true });
     }
     const body = {
         ref: "master",
@@ -179,8 +193,9 @@ async function triggerBuild(code, d) {
         if (res.status === 204) {
             alert("✅ Đã trigger build license. CI sẽ tạo file .bin và lưu vào Firestore trong 1-2 phút.");
         } else if (res.status === 401) {
-            localStorage.removeItem("gh_pat");
-            alert("Token sai/hết hạn. Nhập lại.");
+            await db.collection("Admin").doc(auth.currentUser.email)
+                .set({ githubPat: null }, { merge: true });
+            alert("Token sai/hết hạn. Đã xóa — bấm Build lại để nhập token mới.");
         } else {
             alert("GitHub trả " + res.status + ". Xem chi tiết trong console.");
             console.error(await res.text());

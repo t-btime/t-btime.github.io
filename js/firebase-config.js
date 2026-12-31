@@ -22,7 +22,7 @@ const BANK = {
 };
 
 // ===================== PRICE =====================
-const PRICE_VND = 200000; // TODO: xác nhận giá premium
+const PRICE_VND = 10000; // TODO: xác nhận giá premium
 
 // ===================== HELPERS =====================
 function generateCode() {

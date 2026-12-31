@@ -47,11 +47,11 @@ function buildVietQRPayload(bankBin, account, amount, message) {
     return payload + crc16Napass(payload);
 }
 
-/** Render payload lên canvas (dùng qrcodejs — window.QRCode constructor). */
-function renderQR(canvas, payload, pxSize) {
-    // qrcodejs vẽ vào element (canvas/div) bằng constructor
-    canvas.innerHTML = "";                     // clear lần render trước
-    new QRCode(canvas, {
+/** Render payload vào container (dùng qrcodejs — window.QRCode constructor).
+ * Container phải là <div> (qrcodejs tự chèn canvas + img bên trong). */
+function renderQR(container, payload, pxSize) {
+    container.innerHTML = "";                  // clear lần render trước
+    new QRCode(container, {
         text: payload,
         width: pxSize || 280,
         height: pxSize || 280,

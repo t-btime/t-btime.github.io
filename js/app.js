@@ -53,6 +53,7 @@ document.getElementById("btn-create-code").onclick = async () => {
     const payload = buildVietQRPayload(BANK.BIN, BANK.ACCOUNT, PRICE_VND, currentCode);
     renderQR(document.getElementById("qr-canvas"), payload, 280);
     document.getElementById("reg-code").textContent = currentCode;
+    document.getElementById("bank-name-label").textContent = "Vietcombank";
     document.getElementById("bank-acc").textContent = BANK.ACCOUNT;
     document.getElementById("bank-name").textContent = BANK.NAME;
     document.getElementById("pay-amount").textContent = vnd(PRICE_VND);

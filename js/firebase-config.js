@@ -15,9 +15,9 @@ const FIREBASE_CONFIG = {
 
 // ===================== BANK (VietQR) =====================
 const BANK = {
-    BIN: "970436",            // VPBank
+    BIN: "970436",            // Vietcombank
     ACCOUNT: "1014651160",
-    NAME: "VU DANG TUAN",     // TODO: xác nhận đúng tên chủ TK in trên app
+    NAME: "VU DANG TUAN",     // PGD My Dinh (verify: VU DANG TUAN)
     TEMPLATE: "qr_only"
 };
 

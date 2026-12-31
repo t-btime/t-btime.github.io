@@ -23,7 +23,7 @@ function emv(tag, value) {
 
 /**
  * Build VietQR payload (EMVCo, dynamic with amount + message).
- * @param bankBin   6-digit bank BIN (e.g. "970436" = VPBank)
+ * @param bankBin   6-digit bank BIN (e.g. "970436" = Vietcombank)
  * @param account   account number
  * @param amount    number | null
  * @param message   transfer description (mã code)

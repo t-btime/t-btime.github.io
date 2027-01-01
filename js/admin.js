@@ -103,13 +103,25 @@ function renderList() {
             (r.data.username || "").toLowerCase().includes(term))
         : loadedRows;
 
+    // Anti-spam: count open (not finalized) requests per username so
+    // duplicate registrations are visible at a glance
+    const openCount = {};
+    loadedRows.forEach(r => {
+        const s = r.data.status;
+        if (s === "created" || s === "pending") {
+            const u = (r.data.username || "").toLowerCase();
+            openCount[u] = (openCount[u] || 0) + 1;
+        }
+    });
+
     if (!rows.length) {
         box.innerHTML = `<p class='muted'>${term ? t("NO_MATCH") : t("NO_REQUESTS")}</p>`;
         updateBulkBar();
         return;
     }
     box.innerHTML = "";
-    rows.forEach(r => box.appendChild(renderRow(r.id, r.data)));
+    rows.forEach(r =>
+        box.appendChild(renderRow(r.id, r.data, openCount[(r.data.username || "").toLowerCase()] || 0)));
     updateBulkBar();
 }
 
@@ -151,7 +163,8 @@ document.getElementById("btn-bulk-approve").onclick = async () => {
             year: year,
             expiredDate: null,
             approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            approvedBy: auth.currentUser.email
+            approvedBy: auth.currentUser.email,
+            expireAt: null   // keep: TTL must not delete live requests
         });
         done.push({ code, username: row.data.username });
     }
@@ -189,7 +202,7 @@ async function triggerBuildQuiet(code, d) {
     }
 }
 
-function renderRow(code, d) {
+function renderRow(code, d, openCount = 0) {
     const div = document.createElement("div");
     div.className = "request-row";
     const locale = currentLang() === "en" ? "en-US" : "vi-VN";
@@ -200,6 +213,7 @@ function renderRow(code, d) {
             ${d.status === "pending" ? `<input type="checkbox" class="row-select" data-code="${code}">` : ""}
             <strong class="req-code">${code}</strong>
             <span class="req-user">${d.username || "?"}</span>
+            ${openCount > 1 ? `<span class="req-dup" title="${t("DUP_WARN")}">⚠×${openCount}</span>` : ""}
             <span class="req-status status-${d.status}">${d.status}</span>
         </div>
         <div class="req-meta muted small">${t("CREATED_AT")} ${created}${approved}</div>
@@ -247,7 +261,8 @@ document.getElementById("btn-confirm-approve").onclick = async () => {
         year: year,
         expiredDate: expired || null,
         approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        approvedBy: auth.currentUser.email
+        approvedBy: auth.currentUser.email,
+        expireAt: null   // keep: TTL must not delete live requests
     });
     document.getElementById("dlg-approve").close();
     triggerBuild(pendingCode, { username: document.getElementById("dlg-user").textContent, year });

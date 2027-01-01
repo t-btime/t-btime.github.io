@@ -49,24 +49,74 @@ let currentCode = null;
 let currentUsername = null;
 let statusUnsub = null;
 
+let createBtnBusy = false;   // anti double-click
 document.getElementById("btn-create-code").onclick = async () => {
+    if (createBtnBusy) return;
     const raw = document.getElementById("reg-username").value.trim().toLowerCase();
     if (!/^[a-z0-9]{3,20}$/.test(raw)) {
         alert(t("ERR_CREATE_USER"));
         return;
     }
+
+    // Spam guard: this username already has an open (not finalized) request
+    // → offer to reuse it instead of creating another one
+    try {
+        const existing = await db.collection("LicenseRequest")
+            .where("username", "==", raw).limit(10).get();
+        const open = [];
+        existing.forEach(d => {
+            const s = d.data().status;
+            if (s === "created" || s === "pending") open.push({ id: d.id, status: s });
+        });
+        if (open.length) {
+            const codes = open.map(o => o.id).join(", ");
+            if (!confirm(t("SPAM_REUSE").replace("{codes}", codes))) return;
+        }
+    } catch (e) {
+        console.error(e);   // query blocked by rules → skip the guard
+    }
+
+    createBtnBusy = true;
+    const btn = document.getElementById("btn-create-code");
+    btn.disabled = true;
+    try {
+        await doCreateCode(raw);
+    } finally {
+        createBtnBusy = false;
+        btn.disabled = false;
+    }
+};
+
+async function doCreateCode(raw) {
     currentUsername = raw;
     currentCode = generateCode();
 
     try {
-        await db.collection("LicenseRequest").doc(currentCode).set({
+        // Batch: request + its anti-spam guard. Rules reject the whole batch
+        // if the same username registered within the cooldown window.
+        const batch = db.batch();
+        // expireAt drives the Firestore TTL policy: unpaid trash requests
+        // self-delete after 3 days (approve/reject clears it)
+        batch.set(db.collection("LicenseRequest").doc(currentCode), {
             username: raw,
             status: "created",       // created → paid(pending) → approved / rejected
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            expireAt: new Date(Date.now() + 3 * 86400 * 1000)
         });
+        batch.set(db.collection("UsernameGuard").doc(raw), {
+            username: raw,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            // guards self-clean after the cooldown + margin
+            expireAt: new Date(Date.now() + 15 * 60 * 1000)
+        });
+        await batch.commit();
     } catch (e) {
         console.error(e);
-        alert(t("ERR_CREATE_FAIL") + e.message);
+        if (e.code === "permission-denied") {
+            alert(t("ERR_COOLDOWN"));
+        } else {
+            alert(t("ERR_CREATE_FAIL") + e.message);
+        }
         return;
     }
 

@@ -13,10 +13,10 @@
 </head>
 <body>
     <header class="topbar">
-        <div class="brand" id="brand-home" style="cursor:pointer" title="Về trang chủ" data-i18n-title="BRAND_TITLE">
+        <a class="brand" id="brand-home" href="index.html" title="Về trang chủ" data-i18n-title="BRAND_TITLE">
             <img src="res/tuanvu.png" alt="tBosch" class="brand-icon" onerror="this.style.display='none'">
             <span>tBosch <small data-i18n="APP_SUBTITLE">Premium License</small></span>
-        </div>
+        </a>
         <nav>
             <a href="#download" data-i18n="NAV_DOWNLOAD">Tải ứng dụng</a>
             <a href="admin.html" id="link-admin" style="display:none" data-i18n="NAV_ADMIN">Quản lý</a>
@@ -72,7 +72,7 @@
                         <tr><td data-i18n="BANK_ACCOUNT">Số tài khoản</td><td><strong id="bank-acc"></strong></td></tr>
                         <tr><td data-i18n="BANK_HOLDER">Chủ tài khoản</td><td><strong id="bank-name"></strong></td></tr>
                         <tr><td data-i18n="PAY_AMOUNT">Số tiền</td><td><strong id="pay-amount"></strong></td></tr>
-                        <tr><td data-i18n="PAY_MSG">Nội dung CK</td><td><strong id="pay-msg"></strong> <span class="warn" data-i18n="PAY_MSG_WARN">(bắt buộc)</span></td></tr>
+                        <tr><td data-i18n="PAY_MSG">Nội dung CK</td><td><strong id="pay-msg"></strong></td></tr>
                     </table>
                 </div>
                 <p class="muted" data-i18n="PAID_PROMPT">Đã chuyển khoản xong? Bấm nút bên dưới.</p>

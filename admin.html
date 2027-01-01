@@ -11,13 +11,12 @@
 </head>
 <body>
     <header class="topbar">
-        <div class="brand" style="cursor:pointer" title="Về trang chủ" onclick="location.href='index.html'" data-i18n-title="BRAND_TITLE">
+        <a class="brand" href="index.html" title="Về trang chủ" data-i18n-title="BRAND_TITLE">
             <img src="res/tuanvu.png" alt="tBosch" class="brand-icon" onerror="this.style.display='none'">
             <span>tBosch <small>Admin</small></span>
-        </div>
+        </a>
         <nav>
-            <a href="index.html" data-i18n="ADMIN_HOME">← Trang chính</a>
-            <span id="admin-email" class="muted"></span>
+                        <span id="admin-email" class="muted"></span>
             <button id="btn-lang" class="btn btn-ghost btn-sm" style="margin:0">EN</button>
             <button id="btn-logout" class="btn btn-ghost hidden" data-i18n="LOGOUT">Đăng xuất</button>
         </nav>
@@ -48,6 +47,7 @@
             <div class="bulk-row hidden" id="bulk-bar">
                 <span class="muted small" id="bulk-count">Đã chọn 0</span>
                 <button class="btn btn-primary btn-sm" id="btn-bulk-approve" data-i18n="BULK_APPROVE">✓ Duyệt tất cả đã chọn</button>
+                <button class="btn btn-ghost btn-sm btn-danger" id="btn-bulk-delete" data-i18n="BULK_DELETE_BTN">🗑 Xóa tất cả đã chọn</button>
                 <button class="btn btn-ghost btn-sm" id="btn-bulk-clear" data-i18n="BULK_CLEAR">Bỏ chọn</button>
             </div>
             <div id="requests" class="request-list">

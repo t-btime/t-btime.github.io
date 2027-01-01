@@ -37,7 +37,7 @@ function buildVietQRPayload(bankBin, account, amount, message) {
     let payload =
         emv("00", "01") +          // payload format indicator
         emv("01", "12") +          // dynamic (có amount)
-        beneficiary +
+        emv("38", beneficiary) +   // merchant account information (NAPAS)
         emv("53", "704") +         // currency VND
         (amount ? emv("54", String(Math.round(amount))) : "") +
         emv("58", "VN") +

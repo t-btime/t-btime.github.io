@@ -131,11 +131,15 @@ document.getElementById("search-box").addEventListener("input", renderList);
 // ===================== BULK APPROVE =====================
 function updateBulkBar() {
     const bar = document.getElementById("bulk-bar");
-    const hasSelectable = loadedRows.some(r => r.data.status === "pending");
+    // Bar only makes sense when pending rows (with checkboxes) are visible;
+    // show it if any visible row is selectable, regardless of selection
+    const hasSelectable = loadedRows.some(r =>
+        r.data.status === "pending" || r.data.status === "created");
     bar.classList.toggle("hidden", !hasSelectable);
     document.getElementById("bulk-count").textContent =
         `${t("BULK_SELECTED")} ${selectedCodes.size}`;
     document.getElementById("btn-bulk-approve").disabled = selectedCodes.size === 0;
+    document.getElementById("btn-bulk-delete").disabled = selectedCodes.size === 0;
 }
 
 function toggleSelect(code, checked) {
@@ -148,6 +152,20 @@ document.getElementById("btn-bulk-clear").onclick = () => {
     document.querySelectorAll(".row-select").forEach(cb => cb.checked = false);
     document.querySelectorAll(".request-row").forEach(r => r.classList.remove("selected"));
     updateBulkBar();
+};
+
+document.getElementById("btn-bulk-delete").onclick = async () => {
+    if (!selectedCodes.size) return;
+    if (!confirm(t("BULK_DELETE_CONFIRM").replace("{n}", selectedCodes.size))) return;
+    for (const code of selectedCodes) {
+        try {
+            await db.collection("LicenseRequest").doc(code).delete();
+        } catch (e) {
+            console.error(e);
+        }
+    }
+    selectedCodes.clear();
+    loadRequests(currentFilter);
 };
 
 document.getElementById("btn-bulk-approve").onclick = async () => {
@@ -210,7 +228,7 @@ function renderRow(code, d, openCount = 0) {
     const approved = d.approvedAt ? ` • ${t("APPROVED_AT")} ${d.approvedAt.toDate().toLocaleString(locale)}` : "";
     div.innerHTML = `
         <div class="req-main">
-            ${d.status === "pending" ? `<input type="checkbox" class="row-select" data-code="${code}">` : ""}
+            ${(d.status === "pending" || d.status === "created") ? `<input type="checkbox" class="row-select" data-code="${code}">` : ""}
             <strong class="req-code">${code}</strong>
             <span class="req-user">${d.username || "?"}</span>
             ${openCount > 1 ? `<span class="req-dup" title="${t("DUP_WARN")}">⚠×${openCount}</span>` : ""}

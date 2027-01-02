@@ -33,6 +33,11 @@ const I18N = {
         PAY_AMOUNT: "Amount",
         PAY_MSG: "Transfer message",
         PAID_PROMPT: "Already transferred? Click the button below to put your code in the review queue.",
+        SAVE_CODE_NOTE: "\u26a0 Save this code (screenshot or write it down) \u2014 you will need it to check the status and download your license.",
+        PREV_TITLE: "Your previous registration:",
+        PREV_OPEN: "View this registration",
+        PREV_DELETE: "Remove from this device",
+        PREV_DELETE_CONFIRM: "Remove {code} from this device? (This does not delete the request \u2014 you can still use the code on the main page.)",
         PAID_BTN: "\u2713 I have transferred",
         WAITING_TITLE: "\u23F3 Waiting for approval.",
         WAITING_BODY: " The admin will verify your transfer and activate code ",
@@ -58,6 +63,7 @@ const I18N = {
         ERR_CREATE_USER: "Username must be 3-20 letters/digits (e.g. abc1hc)",
         SPAM_REUSE: "This username already has an open request: {codes}.\n\nOK = create another code anyway, Cancel = reuse the existing one (check the previous page/code).",
         ERR_COOLDOWN: "This username was just used to create a code. Please wait 10 minutes before creating another one.",
+        ERR_RULES_NOT_DEPLOYED: "Service is being updated — please try again in a few minutes.",
         DUP_WARN: "This username has multiple open requests — possible spam. Review before approving.",
         ERR_CREATE_FAIL: "Could not create the code. Please try again.\n",
         // ---------- admin.html ----------
@@ -137,6 +143,11 @@ const I18N = {
         PAY_AMOUNT: "S\u1ED1 ti\u1EC1n",
         PAY_MSG: "N\u1ED9i dung CK",
         PAID_PROMPT: "\u0110\u00E3 chuy\u1EC3n kho\u1EA3n xong? B\u1EA5m n\u00FAt b\u00EAn d\u01B0\u1EDBi \u0111\u1EC3 \u0111\u01B0a m\u00E3 v\u00E0o h\u00E0ng ch\u1EDD duy\u1EC7t.",
+        SAVE_CODE_NOTE: "\u26a0 L\u01B0u l\u1EA1i m\u00E3 n\u00E0y (ch\u1EE5p m\u00E0n h\u00ECnh ho\u1EB7c ghi l\u1EA1i) \u2014 b\u1EA1n s\u1EBD d\u00F9ng m\u00E3 \u0111\u1EC3 ki\u1EC3m tra tr\u1EA1ng th\u00E1i v\u00E0 t\u1EA3i file license.",
+        PREV_TITLE: "\u0110\u0103ng k\u00FD tr\u01B0\u1EDBc \u0111\u00F3 c\u1EE7a b\u1EA1n:",
+        PREV_OPEN: "Xem l\u1EA1i \u0111\u0103ng k\u00FD n\u00E0y",
+        PREV_DELETE: "Xo\u00E1 kh\u1ECFi m\u00E1y n\u00E0y",
+        PREV_DELETE_CONFIRM: "Xo\u00E1 {code} kh\u1ECFi m\u00E1y n\u00E0y? (Kh\u00F4ng x\u00F3a request \u2014 b\u1EA1n v\u1EABn d\u00F9ng \u0111\u01B0\u1EE3c m\u00E3 \u1EDF trang ch\u00EDnh.)",
         PAID_BTN: "\u2713 \u0110\u00E3 chuy\u1EC3n kho\u1EA3n",
         WAITING_TITLE: "\u23F3 \u0110ang ch\u1EDD duy\u1EC7t.",
         WAITING_BODY: " Admin s\u1EBD ki\u1EC3m tra kho\u1EA3n chuy\u1EC3n v\u00E0 k\u00EDch ho\u1EA1t m\u00E3 ",
@@ -162,6 +173,7 @@ const I18N = {
         ERR_CREATE_USER: "Username ch\u1EC9 g\u1ED3m ch\u1EE9/s\u1ED1, d\u00E0i 3-20 k\u00FD t\u1EF1 (VD: abc1hc)",
         SPAM_REUSE: "Username này đã có request đang mở: {codes}.\n\nOK = vẫn tạo mã mới, Cancel = dùng lại mã cũ (kiểm tra lại trang/mã trước đó).",
         ERR_COOLDOWN: "Username này vừa tạo mã. Vui lòng đợi 10 phút để tạo mã mới.",
+        ERR_RULES_NOT_DEPLOYED: "Dịch vụ đang nâng cấp — vui lòng thử lại sau vài phút.",
         DUP_WARN: "Username này có nhiều request đang mở — có thể spam. Kiểm tra trước khi duyệt.",
         ERR_CREATE_FAIL: "Kh\u00F4ng t\u1EA1o \u0111\u01B0\u1EE3c m\u00E3. Vui l\u00F2ng th\u1EED l\u1EA1i.\n",
         ADMIN_TITLE: "tBosch \u2014 Admin",
@@ -256,6 +268,7 @@ function initLangToggle() {
     btn.onclick = () => {
         setLang(currentLang() === "vi" ? "en" : "vi");
         render();
+        document.dispatchEvent(new Event("tb:langchange"));
     };
     render();
 }

@@ -17,12 +17,109 @@ const db = firebase.firestore();
 applyLang();
 initLangToggle();
 
+// ===================== LOCAL REGISTRATION MEMORY =====================
+const LS_KEY = "tb_my_registrations";   // [{code, username, at}]
+
+function loadLocalRegs() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+    catch { return []; }
+}
+
+function saveLocalReg(code, username) {
+    const regs = loadLocalRegs().filter(r => r.code !== code);
+    regs.unshift({ code, username, at: Date.now() });
+    localStorage.setItem(LS_KEY, JSON.stringify(regs.slice(0, 5)));
+}
+
+function removeLocalReg(code) {
+    localStorage.setItem(LS_KEY,
+        JSON.stringify(loadLocalRegs().filter(r => r.code !== code)));
+}
+
+// Show the most recent registration (if any) on the register view
+async function renderPrevReg() {
+    const box = document.getElementById("prev-reg");
+    const regs = loadLocalRegs();
+    if (!regs.length) { box.classList.add("hidden"); return; }
+    const r = regs[0];
+    document.getElementById("prev-code").textContent = r.code;
+    document.getElementById("prev-username").textContent = r.username;
+    // live status from Firestore (get is allowed for anyone)
+    const statusEl = document.getElementById("prev-status");
+    statusEl.textContent = "...";
+    statusEl.className = "prev-status";
+    try {
+        const snap = await db.collection("LicenseRequest").doc(r.code).get();
+        const s = snap.exists ? snap.data().status : "deleted";
+        statusEl.textContent = s;
+        statusEl.classList.add("s-" + s);
+    } catch (e) {
+        statusEl.textContent = "?";
+    }
+    box.classList.remove("hidden");
+}
+
+document.getElementById("btn-prev-open").onclick = () => {
+    const r = loadLocalRegs()[0];
+    if (!r) return;
+    if (r.code !== currentCode) {
+        currentCode = r.code;
+        currentUsername = r.username;
+    }
+    db.collection("LicenseRequest").doc(r.code).get().then(d => {
+        const st = d.exists ? d.data().status : "deleted";
+        if (st === "created") {
+            // unpaid yet → re-render the QR/payment step (register view)
+            currentCode = r.code;
+            currentUsername = r.username;
+            showView("register");
+            renderQR(document.getElementById("qr-canvas"),
+                buildVietQRPayload(BANK.BIN, BANK.ACCOUNT, PRICE_VND, r.code), 280);
+            document.getElementById("reg-code").textContent = r.code;
+            document.getElementById("pay-msg").textContent = r.code;
+            document.getElementById("bank-name-label").textContent = BANK.LABEL || "Vietcombank";
+            document.getElementById("bank-acc").textContent = BANK.ACCOUNT;
+            document.getElementById("bank-name").textContent = BANK.NAME;
+            document.getElementById("pay-amount").textContent = fmtVND(PRICE_VND);
+            document.getElementById("pay-amount-old").textContent = fmtVND(PRICE_VND * 10);
+            document.getElementById("reg-step-1").classList.add("hidden");
+            document.getElementById("reg-step-2").classList.remove("hidden");
+        } else {
+            // pending/approved/rejected → waiting banner in the register view
+            showView("register");
+            watchApproval();
+        }
+    });
+};
+
+document.getElementById("btn-prev-delete").onclick = () => {
+    const r = loadLocalRegs()[0];
+    if (!r) return;
+    if (!confirm(t("PREV_DELETE_CONFIRM").replace("{code}", r.code))) return;
+    removeLocalReg(r.code);
+    renderPrevReg();
+};
+
+// Re-render dynamic (JS-generated) texts after a language switch
+function refreshDynamicTexts() {
+    if (currentCode) {
+        document.getElementById("pay-amount").textContent = fmtVND(PRICE_VND);
+        document.getElementById("pay-amount-old").textContent = fmtVND(PRICE_VND * 10);
+    }
+}
+document.addEventListener("tb:langchange", refreshDynamicTexts);
+
+// Initial load: the choose view is pre-rendered in HTML without going
+// through showView() — render the previous-registration box directly
+renderPrevReg();
+
 // ===================== VIEW SWITCHING =====================
 function showView(name) {
     ["choose", "register", "enter"].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (name === "choose") renderPrevReg();   // previous-registration box lives on Home
 }
 
 // Nav "Download app": always return to the main view first, then scroll
@@ -36,7 +133,16 @@ document.querySelector('.topbar nav a[href="#download"]').onclick = (e) => {
 };
 
 document.getElementById("btn-have-code").onclick = () => showView("enter");
-document.getElementById("btn-register").onclick = () => showView("register");
+
+// "New registration" always starts a fresh flow: stop any live approval
+// watcher and reset the register steps back to the username form
+document.getElementById("btn-register").onclick = () => {
+    if (statusUnsub) { statusUnsub(); statusUnsub = null; }
+    document.getElementById("reg-step-1").classList.remove("hidden");
+    document.getElementById("reg-step-2").classList.add("hidden");
+    document.getElementById("reg-step-3").classList.add("hidden");
+    showView("register");
+};
 
 // Topbar logo → back to the main view (resets any in-progress flow)
 document.getElementById("brand-home").onclick = () => {
@@ -50,6 +156,15 @@ let currentUsername = null;
 let statusUnsub = null;
 
 let createBtnBusy = false;   // anti double-click
+
+// Enter key in the username field triggers code creation
+document.getElementById("reg-username").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btn-create-code").click();
+    }
+});
+
 document.getElementById("btn-create-code").onclick = async () => {
     if (createBtnBusy) return;
     const raw = document.getElementById("reg-username").value.trim().toLowerCase();
@@ -61,8 +176,13 @@ document.getElementById("btn-create-code").onclick = async () => {
     // Spam guard: this username already has an open (not finalized) request
     // → offer to reuse it instead of creating another one
     try {
-        const existing = await db.collection("LicenseRequest")
-            .where("username", "==", raw).limit(10).get();
+        // race with a short timeout — the query is blocked by rules for
+        // anonymous users and may hang; don't let it delay code creation
+        const existing = await Promise.race([
+            db.collection("LicenseRequest")
+                .where("username", "==", raw).limit(10).get(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2000))
+        ]);
         const open = [];
         existing.forEach(d => {
             const s = d.data().status;
@@ -113,12 +233,30 @@ async function doCreateCode(raw) {
     } catch (e) {
         console.error(e);
         if (e.code === "permission-denied") {
-            alert(t("ERR_COOLDOWN"));
+            // permission-denied means either (a) the username is in its
+            // cooldown window, or (b) the deployed rules predate the
+            // UsernameGuard collection. Read the guard doc to tell them apart
+            // (guard reads are allowed by both old and new rules).
+            let inCooldown = false;
+            try {
+                const g = await db.collection("UsernameGuard").doc(raw).get();
+                const created = g.get("createdAt");
+                // new rules deployed: guard exists and is recent → cooldown
+                inCooldown = g.exists && created &&
+                    (Date.now() - created.toMillis()) < 10 * 60 * 1000;
+                if (!g.exists) inCooldown = false;   // no guard → rules issue
+            } catch (e2) {
+                inCooldown = false;   // cannot read guard → rules issue
+            }
+            alert(t(inCooldown ? "ERR_COOLDOWN" : "ERR_RULES_NOT_DEPLOYED"));
         } else {
             alert(t("ERR_CREATE_FAIL") + e.message);
         }
         return;
     }
+
+    // Remember this registration on this device (shown on the register view)
+    saveLocalReg(currentCode, raw);
 
     // Show QR + bank details
     const payload = buildVietQRPayload(BANK.BIN, BANK.ACCOUNT, PRICE_VND, currentCode);
@@ -128,6 +266,8 @@ async function doCreateCode(raw) {
     document.getElementById("bank-acc").textContent = BANK.ACCOUNT;
     document.getElementById("bank-name").textContent = BANK.NAME;
     document.getElementById("pay-amount").textContent = fmtVND(PRICE_VND);
+    // display-only crossed-out "original" price (marketing style)
+    document.getElementById("pay-amount-old").textContent = fmtVND(PRICE_VND * 10);
     document.getElementById("pay-msg").textContent = currentCode;
     document.getElementById("reg-step-1").classList.add("hidden");
     document.getElementById("reg-step-2").classList.remove("hidden");
@@ -152,6 +292,7 @@ document.getElementById("btn-paid").onclick = async () => {
 };
 
 function watchApproval() {
+    document.getElementById("reg-step-1").classList.add("hidden");
     document.getElementById("reg-step-2").classList.add("hidden");
     document.getElementById("reg-step-3").classList.remove("hidden");
     document.getElementById("waiting-text").innerHTML =

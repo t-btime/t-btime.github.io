@@ -163,3 +163,21 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 
 a.brand { text-decoration: none; color: inherit; }
+
+.price-old { text-decoration: line-through; color: #9e9e9e; margin-right: 8px; font-size: 0.95em; }
+
+/* Save-the-code note on the QR step */
+.note-warn { background: #fff8e1; border: 1px solid #f0d47a; color: #7a5c00;
+    padding: 10px 14px; border-radius: 8px; font-size: 14px; margin: 12px 0; }
+
+/* Previous registration reminder (localStorage) */
+.prev-reg { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e0e0e0; }
+.prev-title { font-weight: 600; margin-bottom: 6px; }
+.prev-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.prev-code { font-weight: 700; color: var(--red); font-size: 1.1em; letter-spacing: 1px; }
+.prev-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #f0f0f0; }
+.prev-status.s-pending { background: #fff3cd; color: #8a6d00; }
+.prev-status.s-approved { background: #e3f4e3; color: #1b5e20; }
+.prev-status.s-rejected { background: #fdecea; color: #b71c1c; }
+.prev-status.s-created { background: #f0f0f0; color: #616161; }
+.prev-actions { display: flex; gap: 8px; flex-wrap: wrap; }

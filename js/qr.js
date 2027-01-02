@@ -29,10 +29,14 @@ function emv(tag, value) {
  * @param message   transfer description (mã code)
  */
 function buildVietQRPayload(bankBin, account, amount, message) {
-    const beneficiary = emv("00", "A000000727") + emv("01", "10") + emv("38",
-        emv("00", "A000000727") +
+    // Beneficiary per the flat NAPAS layout used by vietqr.io (verified
+    // byte-for-byte against api.vietqr.io/v2/generate output):
+    //   38/00 GUID, 38/01 nested (00 BIN + 01 account), 38/02 QRIBFTTA
+    // (the extra "consumer emulation" nesting layer some docs show makes
+    // strict parsers like Techcombank reject the QR)
+    const beneficiary = emv("00", "A000000727") +
         emv("01", emv("00", bankBin) + emv("01", account)) +
-        emv("02", "QRIBFTTA"));   // chuyển nhanh 247 tới số TK
+        emv("02", "QRIBFTTA");   // chuyển nhanh 247 tới số TK
 
     let payload =
         emv("00", "01") +          // payload format indicator

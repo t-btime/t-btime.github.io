@@ -41,6 +41,19 @@
                     <small data-i18n="REGISTER_SUB">Chưa có mã — tạo mã và chuyển khoản</small>
                 </button>
             </div>
+
+                <div id="prev-reg" class="prev-reg hidden">
+                    <p class="prev-title" data-i18n="PREV_TITLE">Đăng ký trước đó của bạn:</p>
+                    <div class="prev-row">
+                        <span class="prev-code" id="prev-code"></span>
+                        <span class="muted small" id="prev-username"></span>
+                        <span class="prev-status" id="prev-status"></span>
+                    </div>
+                    <div class="prev-actions">
+                        <button class="btn btn-ghost btn-sm" id="btn-prev-open" data-i18n="PREV_OPEN">Xem lại đăng ký này</button>
+                        <button class="btn btn-ghost btn-sm btn-danger" id="btn-prev-delete" data-i18n="PREV_DELETE">Xoá khỏi máy này</button>
+                    </div>
+                </div>
             <div class="download-box">
                 <h2 id="download" data-i18n="DL_TITLE">📥 Tải ứng dụng</h2>
                 <p class="muted" data-i18n="DL_SUB">Bản mới nhất cho Windows — miễn phí dùng chế độ Freemium.</p>
@@ -58,6 +71,7 @@
                 <input type="text" id="reg-username" placeholder="vd: abc1hc" maxlength="20" autocomplete="off">
                 <p class="muted small" data-i18n="REG_USERNAME_HINT">Username phải trùng với tên hiển thị trong ứng dụng tBosch.</p>
                 <button class="btn btn-primary" id="btn-create-code" data-i18n="REG_CREATE">Tạo mã thanh toán</button>
+
             </div>
 
             <div id="reg-step-2" class="hidden">
@@ -71,10 +85,11 @@
                         <tr><td data-i18n="BANK_NAME">Ngân hàng</td><td><strong id="bank-name-label"></strong></td></tr>
                         <tr><td data-i18n="BANK_ACCOUNT">Số tài khoản</td><td><strong id="bank-acc"></strong></td></tr>
                         <tr><td data-i18n="BANK_HOLDER">Chủ tài khoản</td><td><strong id="bank-name"></strong></td></tr>
-                        <tr><td data-i18n="PAY_AMOUNT">Số tiền</td><td><strong id="pay-amount"></strong></td></tr>
+                        <tr><td data-i18n="PAY_AMOUNT">Số tiền</td><td><span class="price-old" id="pay-amount-old">100.000₫</span> <strong id="pay-amount"></strong></td></tr>
                         <tr><td data-i18n="PAY_MSG">Nội dung CK</td><td><strong id="pay-msg"></strong></td></tr>
                     </table>
                 </div>
+                <p class="note-warn" data-i18n="SAVE_CODE_NOTE">⚠ Lưu lại mã này (chụp màn hình hoặc ghi lại) — bạn sẽ dùng mã để kiểm tra trạng thái và tải file license.</p>
                 <p class="muted" data-i18n="PAID_PROMPT">Đã chuyển khoản xong? Bấm nút bên dưới.</p>
                 <button class="btn btn-primary" id="btn-paid" data-i18n="PAID_BTN">✓ Đã chuyển khoản</button>
             </div>
@@ -109,9 +124,9 @@
         <span>tBosch Working Time Tool — <a href="admin.html" data-i18n="NAV_ADMIN">Admin</a></span>
     </footer>
 
-    <script src="js/firebase-config.js"></script>
-    <script src="js/i18n.js"></script>
-    <script src="js/qr.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/firebase-config.js?v=20270102j"></script>
+    <script src="js/i18n.js?v=20270102j"></script>
+    <script src="js/qr.js?v=20270102j"></script>
+    <script src="js/app.js?v=20270102j"></script>
 </body>
 </html>
